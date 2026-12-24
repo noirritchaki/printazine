@@ -11,14 +11,14 @@
     }, [S.res, z]);
     return html`<canvas ref=${ref} style=${{ aspectRatio: `${w} / ${h}` }}></canvas>`;
   }
-  const SheetIcon = ({ format }) => format === 'snake' ? html`<svg class="fmt" viewBox="0 0 88 62" aria-hidden="true"><rect x="1" y="1" width="44" height="60" class="p" />
-    <path class="f" d="M12 1v60M23 1v60M34 1v60M1 16h44M1 31h44M1 46h44" /><path class="c" d="M12 16h22M12 46h22M1 31h11M34 31h11M23 16v30M34 1v15" /></svg>` : html`<svg class="fmt" viewBox="0 0 88 62" aria-hidden="true"><rect x="1" y="1" width="86" height="60" class="p" />
+  const SheetIcon = ({ format }) => format === 'snake' ? html`<svg class="fmt" preserveAspectRatio="xMinYMin" viewBox="0 0 88 62" aria-hidden="true"><rect x="1" y="1" width="44" height="60" class="p" />
+    <path class="f" d="M12 1v60M23 1v60M34 1v60M1 16h44M1 31h44M1 46h44" /><path class="c" d="M12 16h22M12 46h22M1 31h11M34 31h11M23 16v30M34 1v15" /></svg>` : html`<svg class="fmt" preserveAspectRatio="xMinYMin" viewBox="0 0 88 62" aria-hidden="true"><rect x="1" y="1" width="86" height="60" class="p" />
     ${format === 'mini' ? html`<path class="f" d="M22.5 1v60M44 1v60M65.5 1v60M1 31h86" /><path class="c" d="M22.5 31h43" />` : html`<path class="f" d="M44 1v60" /><path class="c" d="M44 13v8M44 41v8" />`}</svg>`;
 
   function NewZine({ close, first }) {
     const [name, setName] = useState(''), [format, setFormat] = useState('mini'), [paper, setPaper] = useState('a4'), [pages, setPages] = useState('8');
     const { w, h } = PU.pageSize({ format, paper }), cm = (v) => (v / 10).toFixed(1);
-    return html`<form class="new" onSubmit=${(e) => { e.preventDefault(); PU.createZine({ name: name.trim(), format, paper, pages: +pages }); }}>
+    return html`<form class=${first ? 'new first' : 'new'} onSubmit=${(e) => { e.preventDefault(); PU.createZine({ name: name.trim(), format, paper, pages: +pages }); }}>
       <h2>New zine</h2>
       <label class="field">Name<input type="text" value=${name} maxlength="80" placeholder="Untitled zine" onInput=${(e) => setName(e.target.value)} /></label>
       <fieldset><legend>Format</legend><div class="formats">
