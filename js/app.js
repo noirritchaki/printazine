@@ -37,7 +37,7 @@
     useEffect(() => { PU.loadLibrary(); }, []);
     const list = S.library; if (!list) return null;
     const first = !list.length;
-    return html`<main class="library"><header><h1>Pasteup</h1><p>Make a zine, flip through it, then print and fold it.</p>
+    return html`<main class="library"><header><h1>Print a Zine</h1><p>Make a zine, flip through it, then print and fold it.</p>
         <input ref=${file} type="file" accept=".zine,application/json" hidden onChange=${(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) PU.importZine(f); }} />
         <div class="go">${!first && !making && html`<button class="primary" onClick=${() => setMaking(true)}>New zine</button>`}<button class="plain" onClick=${() => file.current.click()}>Open a saved copy</button></div></header>
       ${(first || making) && html`<${NewZine} first=${first} close=${() => setMaking(false)} />`}
