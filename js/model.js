@@ -95,6 +95,7 @@ window.PU = window.PU || {};
         e.x *= sx; e.y *= sy; e.w *= sx;
         if (e.type === 'text') { e.size = +(e.size * s).toFixed(1); e.pad *= s; } else { e.h *= sy; e.radius *= s; }
         if (e.border) e.border.width *= s;
+        if (e.back) { e.back.x *= sx; e.back.y *= sy; e.back.w *= sx; e.back.h *= sy; e.back.radius *= s; }
       }
       for (const p of sp.pages) if (p.border) { p.border.width *= s; p.border.inset *= s; }
     }

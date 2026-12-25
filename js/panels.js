@@ -116,12 +116,13 @@
 
   function ImagePanel({ e }) {
     const set = (p) => PU.edit(() => Object.assign(PU.selected(), p), Object.keys(p)[0] + e.id);
-    const a = S.zine.assets.find((q) => q.id === e.asset), two = PU.curSpread().pages.length === 2;
+    const a = S.zine.assets.find((q) => q.id === e.asset), two = PU.curSpread().pages.length === 2, wide = PU.isWide(e);
     const dpi = a ? (a.w / PU.imageBox(e, a.w, a.h).w) * 25.4 : 999;
     return html`<section><h2>Image</h2>
+      ${two && html`<label class="switch"><${Icon} n="pb" /><span><b>Fill both pages</b><small>${wide ? 'Drag the picture to choose what shows.' : 'One big image across the left and right page.'}</small></span>
+        <input type="checkbox" role="switch" checked=${wide} onChange=${(v) => PU.setWide(v.target.checked)} /></label>`}
       <div class="fills">${two
-        ? html`<button onClick=${() => PU.fill('both')} class="wide"><${Icon} n="pb" />Fill both pages</button>
-          <button onClick=${() => PU.fill(0)}><${Icon} n="pl" />Left page</button><button onClick=${() => PU.fill(1)}><${Icon} n="pr" />Right page</button>`
+        ? html`<button onClick=${() => PU.fill(0)}><${Icon} n="pl" />Left page</button><button onClick=${() => PU.fill(1)}><${Icon} n="pr" />Right page</button>`
         : html`<button class="wide" onClick=${() => PU.fill(0)}><${Icon} n="pb" />Fill the page</button>`}</div>
       ${dpi < 130 && html`<p class="note">This will print at about ${Math.round(dpi)} dpi and may look soft. Use a larger image or make it smaller.</p>`}
       <${Seg} label="Frame" value=${e.fit} on=${(v) => PU.edit(() => Object.assign(PU.selected(), { fit: v, zoom: 1, ox: 0, oy: 0 }))} options=${[['cover', 'Crop to fill'], ['contain', 'Show all']]} />

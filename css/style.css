@@ -122,6 +122,12 @@ input[type=checkbox], input[type=radio] { accent-color: var(--blue); }
 .any { position: relative; background: conic-gradient(#e8452c, #ffc845, #4caf6d, #2a8fd0, #7a4fd0, #e8452c); cursor: pointer; }
 .any input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .any:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.switch { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--field); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.switch:hover { border-color: var(--edge); } .switch:has(:checked) { background: var(--tint); border-color: var(--blue); }
+.switch span { flex: 1; display: grid; } .switch b { font-weight: 600; } .switch small { font-size: 12px; line-height: 1.35; color: var(--mute); }
+.switch input { appearance: none; flex: none; width: 36px; height: 21px; margin: 0; border-radius: 11px; background: var(--edge); cursor: pointer; transition: background .15s; }
+.switch input::before { content: ""; display: block; width: 17px; height: 17px; margin: 2px; border-radius: 50%; background: #fff; transition: translate .15s; }
+.switch input:checked { background: var(--fill-hover); } .switch input:checked::before { translate: 15px 0; }
 .acts, .fills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acts button, .fills button { padding: 6px 8px; font-size: 13px; }
 .wide { grid-column: 1 / -1; }

@@ -62,6 +62,25 @@
       els.splice(els.indexOf(e), 1); els.unshift(e); // behind any text
     });
   };
+  // Is this picture spread across both facing pages?
+  PU.isWide = (e) => {
+    const { w, h } = PU.pageSize(S.zine), near = (a, b) => Math.abs(a - b) < 0.5;
+    return e.type === 'image' && PU.curSpread().pages.length === 2 && !e.rot && near(e.x, 0) && near(e.y, 0) && near(e.w, 2 * w) && near(e.h, h);
+  };
+  // Turning it on remembers where the picture was, so turning it off puts it back
+  PU.setWide = (on) => {
+    const e = PU.selected(), els = PU.curSpread().elements;
+    if (on) {
+      const { x, y, w, h, rot, fit, zoom, ox, oy, radius } = e, back = { x, y, w, h, rot, fit, zoom, ox, oy, radius, at: els.indexOf(e) };
+      PU.fill('both'); PU.selected().back = back; PU.touched(); return;
+    }
+    PU.edit(() => {
+      const { w, h } = PU.pageSize(S.zine), a = S.zine.assets.find((q) => q.id === e.asset) || e, k = Math.min((w * 0.8) / a.w, (h * 0.7) / a.h);
+      const { at, ...was } = e.back || { at: els.length, w: a.w * k, h: a.h * k, x: (S.side ? 1.5 : 0.5) * w - (a.w * k) / 2, y: (h - a.h * k) / 2, zoom: 1, ox: 0, oy: 0 };
+      Object.assign(e, was); delete e.back;
+      els.splice(els.indexOf(e), 1); els.splice(at, 0, e);
+    });
+  };
   PU.addText = () => {
     const { w, h } = PU.pageSize(S.zine), two = PU.curSpread().pages.length === 2;
     const e = PU.newText({ x: (two && S.side ? w : 0) + w * 0.1, y: h * 0.4, w: w * 0.8, size: Math.max(10, Math.round(w * 0.14)), text: 'Your text' });
@@ -126,7 +145,7 @@
           if (!e) return;
           // Page-filling pictures only move once selected, so they stay put while you work on top of them
           if (e.type === 'image' && e.h >= h - 0.5 && e.w >= w - 0.5 && !(cur && cur.id === e.id)) return;
-          mode = 'move';
+          mode = PU.isWide(e) ? 'crop' : 'move'; // across both pages, dragging slides the picture inside its frame
         }
       }
       ev.preventDefault(); box.current.setPointerCapture(ev.pointerId);
