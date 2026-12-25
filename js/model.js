@@ -2,10 +2,16 @@
 window.PU = window.PU || {};
 (function (PU) {
   const PAPERS = {
-    a4: { name: 'A4', w: 210, h: 297 },
-    a3: { name: 'A3', w: 297, h: 420 },
-    letter: { name: 'US Letter', w: 215.9, h: 279.4 },
+    a4: { name: 'A4', w: 210, h: 297, half: 'A5' },
+    a3: { name: 'A3', w: 297, h: 420, half: 'A4' },
+    a5: { name: 'A5', w: 148, h: 210, half: 'A6', booklet: true }, // too small to fold into 8 or 16 pages
+    a6: { name: 'A6', w: 105, h: 148, half: 'A7', booklet: true },
+    letter: { name: 'US Letter', w: 215.9, h: 279.4, half: 'half Letter' },
   };
+  // Paper choices for a format. A booklet sheet folds in half, so its choices name the finished page too
+  const papersFor = (format) => Object.entries(PAPERS).filter(([, p]) => format === 'booklet' || !p.booklet)
+    .map(([k, p]) => [k, format === 'booklet' ? `${p.name} (${p.half} pages)` : p.name]);
+  const paperFor = (format, paper) => (format !== 'booklet' && PAPERS[paper].booklet ? 'a4' : paper);
   // One-sheet formats have a fixed number of pages
   const FORMATS = {
     mini: { name: 'One-sheet mini', pages: 8 },
@@ -146,7 +152,7 @@ window.PU = window.PU || {};
   }
 
   Object.assign(PU, {
-    PAPERS, FORMATS, SNAKE, SNAKE_CUTS, SAFE, PT: 25.4 / 72, uid, pageSize, pageCount, isCover, pagesOfSpread, locatePage,
+    PAPERS, papersFor, paperFor, FORMATS, SNAKE, SNAKE_CUTS, SAFE, PT: 25.4 / 72, uid, pageSize, pageCount, isCover, pagesOfSpread, locatePage,
     spreadName, newText, newImage, newZine, resize, setPageCount, sheets,
   });
 })(window.PU);

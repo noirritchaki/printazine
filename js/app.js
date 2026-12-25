@@ -23,9 +23,9 @@
       <label class="field">Name<input type="text" value=${name} maxlength="80" placeholder="Untitled zine" onInput=${(e) => setName(e.target.value)} /></label>
       <fieldset><legend>Format</legend><div class="formats">
         ${[['mini', 'One-sheet mini', '8 small pages from one sheet. Fold it, make one cut, no staples.'], ['snake', 'One-sheet 16', '16 tiny pages from one sheet. A few more cuts, no staples. Best on A3.'], ['booklet', 'Stapled booklet', 'Bigger pages, and as many as you need. Print two-sided, fold and staple.']].map(([v, t, d]) => html`
-          <label key=${v} class=${format === v ? 'on' : ''}><input type="radio" name="format" checked=${format === v} onChange=${() => setFormat(v)} /><${SheetIcon} format=${v} /><b>${t}</b><span>${d}</span></label>`)}
+          <label key=${v} class=${format === v ? 'on' : ''}><input type="radio" name="format" checked=${format === v} onChange=${() => { setFormat(v); setPaper(PU.paperFor(v, paper)); }} /><${SheetIcon} format=${v} /><b>${t}</b><span>${d}</span></label>`)}
       </div></fieldset>
-      <div class="pair"><${PU.Pick} label="Paper" value=${paper} options=${Object.entries(PU.PAPERS).map(([k, v]) => [k, v.name])} on=${setPaper} />
+      <div class="pair"><${PU.Pick} label="Paper" value=${paper} options=${PU.papersFor(format)} on=${setPaper} />
         ${format === 'booklet' && html`<${PU.Pick} label="Pages" value=${pages} options=${[8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48].map((n) => [n, n])} on=${setPages} />`}</div>
       <p class="hint">Each finished page will be ${cm(w)} × ${cm(h)} cm.</p>
       <div class="go"><button class="primary" type="submit">Create zine</button>${!first && html`<button type="button" class="plain" onClick=${close}>Cancel</button>`}</div>

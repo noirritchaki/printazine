@@ -160,11 +160,12 @@
     ${!PU.isCover(z, i) && html`<section><h2>Order</h2><div class="acts"><button disabled=${i < 2} onClick=${() => swap(-1)}>Move earlier</button><button disabled=${i > z.spreads.length - 3} onClick=${() => swap(1)}>Move later</button></div></section>`}
     <section><h2>Zine</h2>
       <${Pick} label="Format" value=${z.format} options=${Object.entries(PU.FORMATS).map(([k, f]) => [k, f.name])} on=${(v) => {
-        const { name, pages: max } = PU.FORMATS[v];
+        const { name, pages: max } = PU.FORMATS[v], old = z.paper;
         if (max && n > max) { PU.toast(`${name} has exactly ${max} pages, and this zine has ${n}. ${z.format === 'booklet' ? '' : 'Switch to Stapled booklet, then '}${z.format === 'booklet' ? 'Remove' : 'remove'} pages until there are ${max}.`); PU.emit(); return; }
-        PU.edit((q) => { PU.resize(q, { format: v }); if (max && n < max) PU.setPageCount(q, max); });
-        if (max && n < max) PU.toast(`Added ${max - n} blank pages before the back page.`); }} />
-      <${Pick} label="Paper" value=${z.paper} options=${Object.entries(PU.PAPERS).map(([k, v]) => [k, v.name])} on=${(v) => PU.edit((q) => PU.resize(q, { paper: v }))} />
+        PU.edit((q) => { PU.resize(q, { format: v, paper: PU.paperFor(v, q.paper) }); if (max && n < max) PU.setPageCount(q, max); });
+        const notes = [PU.paperFor(v, old) !== old && `Paper changed to A4, because ${PU.PAPERS[old].name} is only for stapled booklets.`, max && n < max && `Added ${max - n} blank pages before the back page.`].filter(Boolean);
+        if (notes.length) PU.toast(notes.join(' ')); }} />
+      <${Pick} label="Paper" value=${z.paper} options=${PU.papersFor(z.format)} on=${(v) => PU.edit((q) => PU.resize(q, { paper: v }))} />
       ${z.format === 'booklet' ? html`<div class="row"><span>Pages</span><div class="step"><button aria-label="Remove 4 pages" disabled=${n <= 8} onClick=${() => pages(n - 4)}><${Icon} n="minus" /></button><b>${n}</b><button aria-label="Add 4 pages" disabled=${n >= 48} onClick=${() => pages(n + 4)}><${Icon} n="plus" /></button></div></div>
         <p class="hint">Pages come in fours, because each folded sheet makes four.</p>` : html`<p class="hint">${n} pages from one sheet: front, ${n - 2} inside, back.</p>`}
       <${Check} label="Show printer-safe guides" value=${S.guides} on=${(v) => PU.set({ guides: v })} />
