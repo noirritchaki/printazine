@@ -171,18 +171,49 @@
   };
 
   // Store image files; returns their records
+  /* HEIC (iPhone photos): only Safari reads these itself, so other browsers load a decoder the first time one is added */
+  const HEIC = /^hei[cfmsx]$|^hev[cmsx]$|^mif1$|^msf1$/;
+  const isHeic = async (f) => {
+    const t = String.fromCharCode(...new Uint8Array(await f.slice(0, 12).arrayBuffer()));
+    return t.slice(4, 8) === 'ftyp' && HEIC.test(t.slice(8, 12));
+  };
+  let heif;
+  const loadHeif = () => heif || (heif = new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = 'vendor/libheif.js';
+    s.onload = () => ok(libheif()); s.onerror = () => { heif = null; s.remove(); no(new Error('Decoder didn’t load')); };
+    document.head.append(s);
+  }));
+  async function decodeHeic(f) {
+    try { return await createImageBitmap(f); } catch (e) { /* not Safari */ }
+    const lib = await loadHeif(), bytes = new Uint8Array(await f.arrayBuffer());
+    const list = new lib.HeifDecoder().decode(bytes);
+    if (!list.length) throw new Error('No picture in this file');
+    const im = list.find((q) => q.is_primary && q.is_primary()) || list[0], c = document.createElement('canvas');
+    c.width = im.get_width(); c.height = im.get_height();
+    // iPhones save in the wider P3 colours. Without saying so, photos would come out a little dull
+    const p3 = new TextDecoder('utf-16be'), head = bytes.subarray(0, 65536);
+    const wide = p3.decode(head).includes('Display P3') || p3.decode(head.subarray(1)).includes('Display P3');
+    const x = c.getContext('2d'); let d;
+    try { d = new ImageData(c.width, c.height, { colorSpace: wide ? 'display-p3' : 'srgb' }); } catch (e) { d = x.createImageData(c.width, c.height); }
+    await new Promise((ok, no) => im.display(d, (r) => (r ? ok() : no(new Error('Couldn’t decode')))));
+    x.putImageData(d, 0, 0); list.forEach((q) => q.free && q.free());
+    return c;
+  }
+
   PU.addFiles = async (files) => {
     const zineId = S.zine.id, added = []; let bad = 0;
     files = [...files];
     PU.set({ busy: files.length > 1 ? `Adding ${files.length} images…` : 'Adding image…' });
     for (const f of files) {
       try {
-        const bmp = await decode(f);
+        const heic = await isHeic(f);
+        if (heic) { PU.set({ busy: 'Converting HEIC…' }); await new Promise((r) => setTimeout(r, 30)); } // let the message show first
+        const bmp = heic ? await decodeHeic(f) : await decode(f);
         let blob = f, w = bmp.width, h = bmp.height;
         const big = Math.max(w, h) > MAX;
-        if (big || /svg/.test(f.type)) {
+        if (big || heic || /svg/.test(f.type)) { // HEIC is kept as JPEG, so the zine opens in any browser
           const c = scaled(bmp, MAX); w = c.width; h = c.height;
-          blob = await new Promise((r) => c.toBlob(r, /jpe?g/.test(f.type) ? 'image/jpeg' : 'image/png', 0.93));
+          blob = await new Promise((r) => c.toBlob(r, heic || /jpe?g/.test(f.type) ? 'image/jpeg' : 'image/png', 0.93));
         }
         const id = PU.uid();
         await putImage(id, zineId, blob);
@@ -193,7 +224,7 @@
     }
     S.busy = null;
     if (added.length && S.zine && S.zine.id === zineId) PU.edit((z) => z.assets.push(...added)); else emit();
-    if (bad) PU.toast(`${bad === 1 ? 'One file' : bad + ' files'} couldn’t be read. Try JPG, PNG, WebP or GIF.`);
+    if (bad) PU.toast(`${bad === 1 ? 'One file' : bad + ' files'} couldn’t be read. Try JPG, PNG, HEIC, WebP or GIF.`);
     return added;
   };
 

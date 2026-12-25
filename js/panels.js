@@ -195,7 +195,7 @@
         onDragOver=${(e) => e.preventDefault()} onDrop=${(e) => { e.preventDefault(); if (e.dataTransfer.files.length) PU.addFiles(e.dataTransfer.files); }}>
       <button class="primary" onClick=${() => file.current.click()}>Upload images</button>
       <button class="plain" onClick=${PU.addText}><${Icon} n="text" />Add text</button>
-      <input ref=${file} type="file" accept="image/*" multiple hidden onChange=${async (e) => { const f = [...e.target.files]; e.target.value = ''; await PU.addFiles(f); }} />
+      <input ref=${file} type="file" accept="image/*,.heic,.heif" multiple hidden onChange=${async (e) => { const f = [...e.target.files]; e.target.value = ''; await PU.addFiles(f); }} />
       ${z.assets.length ? html`<p class="hint">Click an image to place it, or drag it onto a page.</p><ul class="pics">${z.assets.map((a) => html`<${Pic} key=${a.id} a=${a} />`)}</ul>`
         : html`<p class="hint">Your images will appear here. You can also drag files straight onto a page, or paste them.</p>`}
     </aside>`;

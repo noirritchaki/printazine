@@ -275,7 +275,7 @@
   });
   addEventListener('paste', async (ev) => {
     if (!active(ev)) return;
-    const files = [...ev.clipboardData.files].filter((f) => f.type.startsWith('image/'));
+    const files = [...ev.clipboardData.files].filter((f) => f.type.startsWith('image/') || /\.hei[cf]$/i.test(f.name));
     if (files.length) { ev.preventDefault(); PU.placeImages(await PU.addFiles(files)); } else if (clip) {
       const e = JSON.parse(clip); if (e.asset && !S.zine.assets.some((a) => a.id === e.asset)) return;
       ev.preventDefault(); add(e, 3);
